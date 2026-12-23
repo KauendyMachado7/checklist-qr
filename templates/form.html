@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check-list · {{ eq.ident }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top"><div class="inner">
+  <small>Check-list de Plataformas Elevatórias</small>
+  <h1>{{ eq.nome }} — {{ eq.ident }}</h1>
+</div></header>
+
+<main class="wrap">
+  <div id="done" class="done hidden">
+    <div class="tick" id="tick">✓</div>
+    <h2 id="done-title">Check-list enviado!</h2>
+    <p id="done-msg" class="hint"></p>
+    <p><a class="btn" href="">Preencher outro</a></p>
+  </div>
+
+  <form id="f" novalidate data-n="{{ eq.n_items }}" data-submit="{{ url_for('submit', slug=eq.slug) }}">
+    <section class="card">
+      <h2>Equipamento</h2>
+      <dl class="eq">
+        <dt>Identificação</dt><dd>{{ eq.ident }}</dd>
+        <dt>Local</dt><dd>{{ eq.local }}</dd>
+        <dt>Setor</dt><dd>{{ eq.setor }}</dd>
+        <dt>Nº secundário</dt><dd>{{ eq.id_secundario }}</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Operador</h2>
+      <div class="field" data-f="operador">
+        <label class="f" for="operador">Nome do operador</label>
+        <input id="operador" name="operador" type="text" autocomplete="name" maxlength="80">
+        <div class="err"></div>
+      </div>
+      <div class="field" data-f="turno">
+        <label class="f">Turno</label>
+        <div class="seg turno">
+          {% for t in turnos %}
+          <input type="radio" name="turno" id="t{{ loop.index }}" value="{{ t }}">
+          <label class="t" for="t{{ loop.index }}">{{ t }}</label>
+          {% endfor %}
+        </div>
+        <div class="err"></div>
+      </div>
+      <div class="field" data-f="data">
+        <label class="f" for="data">Data</label>
+        <input id="data" name="data" type="date" value="{{ hoje }}" max="{{ hoje }}">
+        <div class="err"></div>
+      </div>
+      <div class="row">
+        <div class="field" data-f="horimetro_inicio">
+          <label class="f" for="hi">Horímetro início</label>
+          <input id="hi" name="horimetro_inicio" type="number" inputmode="decimal" min="0" step="any"
+                 value="{{ ultimo_horimetro|int if ultimo_horimetro is not none else '' }}">
+          {% if ultimo_horimetro is not none %}<div class="hint">Último registro: {{ ultimo_horimetro|int }}</div>{% endif %}
+          <div class="err"></div>
+        </div>
+        <div class="field" data-f="horimetro_fim">
+          <label class="f" for="hf">Horímetro final</label>
+          <input id="hf" name="horimetro_fim" type="number" inputmode="decimal" min="0" step="any">
+          <div class="err"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" data-f="respostas">
+      <h2>Itens a verificar</h2>
+      <div class="legend"><b>C</b> Conforme · <b>NC</b> Não conforme · <b>NA</b> Não se aplica</div>
+      {% for item in eq.items %}
+      {% if loop.first or eq.groups[loop.index0] != eq.groups[loop.index0 - 1] %}
+      <h3 class="group">{{ eq.groups[loop.index0] }}</h3>
+      {% endif %}
+      <div class="item" data-i="{{ loop.index0 }}">
+        <p><b>{{ loop.index }}.</b> {{ item }}</p>
+        <div class="seg">
+          <input type="radio" name="i{{ loop.index0 }}" id="i{{ loop.index0 }}s" value="C">
+          <label class="s" for="i{{ loop.index0 }}s">C</label>
+          <input type="radio" name="i{{ loop.index0 }}" id="i{{ loop.index0 }}n" value="NC">
+          <label class="n" for="i{{ loop.index0 }}n">NC</label>
+          <input type="radio" name="i{{ loop.index0 }}" id="i{{ loop.index0 }}a" value="NA">
+          <label class="na" for="i{{ loop.index0 }}a">NA</label>
+        </div>
+      </div>
+      {% endfor %}
+      <div class="err"></div>
+    </section>
+
+    <section class="card">
+      <h2>Observação</h2>
+      <div class="field" data-f="observacao">
+        <textarea id="obs" name="observacao" rows="3" maxlength="300"
+                  placeholder="Obrigatória se algum item for marcado como NC"></textarea>
+        <div class="err"></div>
+      </div>
+    </section>
+
+    <div id="banner" class="banner bad hidden"></div>
+
+    <div class="bar noprint"><div class="inner">
+      <span class="progress" id="progress">0/{{ eq.n_items }}</span>
+      <button class="primary" id="send" type="submit">Enviar check-list</button>
+    </div></div>
+  </form>
+</main>
+
+<script src="{{ url_for('static', filename='form.js') }}" defer></script>
+</body>
+</html>

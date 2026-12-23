@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check-list digital · QR codes</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top"><div class="inner">
+  <small>Check-list de Plataformas Elevatórias</small>
+  <h1>Check-list digital com QR code</h1>
+</div></header>
+<main class="wrap">
+  <div class="card noprint">
+    <h2>Como funciona</h2>
+    <p class="flush">O operador escaneia o QR code colado na máquina, responde o check-list no celular e o registro
+      entra automaticamente na planilha Excel do equipamento.</p>
+    <p class="actions">
+      {% if admin_enabled %}
+      <a class="btn" href="{{ url_for('export') }}">Baixar planilha do mês</a>
+      {% endif %}
+      <button class="btn" id="print-btn" type="button">Imprimir QR codes</button></p>
+    {% if not admin_enabled %}
+    <p class="hint">Download da planilha desativado: defina a variável <code>ADMIN_PASSWORD</code> para habilitar.</p>
+    {% endif %}
+  </div>
+  <div class="grid">
+    {% for eq in equipments %}
+    <div class="card qrcard">
+      <img src="{{ url_for('qr', slug=eq.slug) }}" alt="QR code do formulário de {{ eq.ident }}">
+      <h3>{{ eq.ident }}</h3>
+      <p>{{ eq.nome }} · {{ eq.id_secundario }}</p>
+      <a class="btn noprint" href="{{ url_for('form', slug=eq.slug) }}">Abrir formulário</a>
+    </div>
+    {% endfor %}
+  </div>
+</main>
+<script src="{{ url_for('static', filename='index.js') }}" defer></script>
+</body>
+</html>

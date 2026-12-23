@@ -1,0 +1,20 @@
+# Blueprint do Render: cria o serviço a partir do Dockerfile.
+# Referência: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: checklist-qr
+    runtime: docker
+    region: oregon
+    # Disco persistente NÃO existe no plano gratuito (ver DEPLOY.md).
+    # Plano pago pequeno (0.5 CPU, 512 MB). Preços em https://render.com/pricing
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    autoDeployTrigger: commit
+    envVars:
+      - key: TRUST_PROXY
+        value: "1"
+      - key: ADMIN_PASSWORD   # o Render pergunta o valor na criação (mín. 12 caracteres)
+        sync: false
+      - key: BASE_URL         # endereço público, ex.: https://checklist-qr.onrender.com
+        sync: false
